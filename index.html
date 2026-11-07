@@ -401,6 +401,52 @@ input[type="number"].inp::-webkit-inner-spin-button, input[type="number"].inp::-
 .result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .result-actions .btn-wa { grid-column: 1 / -1; }
 
+/* ---------- Kalkulator ---------- */
+.calc { display: grid; gap: 20px; padding: 18px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.calc-in { display: grid; gap: 18px; }
+.range-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.range-val { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--brand-text); font-variant-numeric: tabular-nums; }
+.range { width: 100%; height: 32px; margin: 0; accent-color: var(--brand-bar); cursor: pointer; }
+.pre { position: relative; }
+.pre > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: .9rem; font-weight: 700; color: var(--muted); pointer-events: none; }
+.pre .inp { padding-left: 42px; font-variant-numeric: tabular-nums; }
+.calc-out { display: grid; gap: 12px; padding-top: 18px; border-top: 1px dashed var(--line-strong); }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.line { position: relative; }
+.line input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.line-box {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start;
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--field);
+  transition: border-color .15s ease, background-color .15s ease, opacity .15s ease;
+}
+.line-box::before {
+  content: ""; width: 18px; height: 18px; margin-top: 2px; border-radius: 6px; border: 2px solid var(--line-strong);
+  background: var(--field) center / 12px no-repeat;
+}
+.line input:checked + .line-box { border-color: var(--brand-bar); background: var(--tint); }
+.line input:checked + .line-box::before {
+  border-color: var(--brand-bar); background-color: var(--brand-bar);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.3 4.3L19 7.2'/%3E%3C/svg%3E");
+}
+.line input:not(:checked) + .line-box { opacity: .62; }
+.line input:focus-visible + .line-box { outline: 2px solid var(--focus); outline-offset: 2px; }
+.line-name { font-weight: 800; line-height: 1.3; }
+.line-sub { grid-column: 2; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+.line-amt { grid-column: 3; grid-row: 1 / span 2; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.3; }
+.line-amt small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.total { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--brand-grad); color: var(--on-brand); }
+.total-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.total-lbl { font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-brand-soft); }
+.total-amt { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.meter { height: 8px; border-radius: 99px; background: var(--on-brand-fill); overflow: hidden; }
+.meter > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--on-brand); transition: width .3s ease; }
+.total-note { margin: 0; font-size: .88rem; line-height: 1.45; color: var(--on-brand-soft); }
+.total-note strong { color: var(--on-brand); }
+.wait { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: .9rem; line-height: 1.5; }
+.wait .i { margin-top: 1px; color: var(--warn-text); }
+.wait strong { color: var(--brand-text); }
+.calc-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+
 /* ---------- Soalan lazim ---------- */
 .faq { display: grid; border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
@@ -699,6 +745,82 @@ input[type="number"].inp::-webkit-inner-spin-button, input[type="number"].inp::-
     </ul>
   </section>
 
+  <section class="section" id="kira" data-nav="semak" aria-labelledby="kira-h">
+    <header class="sec-head">
+      <p class="eyebrow">Kalkulator</p>
+      <h2 class="h2" id="kira-h">Berapa perlindungan awak perlu, dan berapa sebulan?</h2>
+      <p class="lead">Main-main dengan nombor dulu. Takde nama, takde nombor telefon. Semua kiraan berlaku dalam telefon awak je.</p>
+    </header>
+    <div class="calc" id="kalkulator">
+      <div class="calc-in">
+        <div class="field">
+          <div class="range-row"><label class="lbl" for="k-umur">Umur</label><output class="range-val" id="k-umur-v" for="k-umur">25</output></div>
+          <input class="range" id="k-umur" type="range" min="18" max="60" step="1" value="25">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label class="lbl" for="k-gaji">Gaji sebulan</label>
+            <div class="pre"><span>RM</span><input class="inp" id="k-gaji" type="number" inputmode="numeric" min="0" step="100" value="3000"></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="k-hutang">Jumlah hutang <small>kereta, PTPTN, rumah</small></label>
+            <div class="pre"><span>RM</span><input class="inp" id="k-hutang" type="number" inputmode="numeric" min="0" step="1000" value="0"></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="kl-merokok">Merokok atau vape?</span>
+          <div class="seg" role="radiogroup" aria-labelledby="kl-merokok">
+            <label><input type="radio" name="k-merokok" value="Tidak" checked><span>Tidak</span></label>
+            <label><input type="radio" name="k-merokok" value="Ya"><span>Ya</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="kl-tanggung">Siapa bergantung pada awak?</span>
+          <div class="seg" role="radiogroup" aria-labelledby="kl-tanggung">
+            <label><input type="radio" name="k-tanggung" value="bujang" checked><span>Diri sendiri</span></label>
+            <label><input type="radio" name="k-tanggung" value="kahwin"><span>Pasangan</span></label>
+            <label><input type="radio" name="k-tanggung" value="anak"><span>Ada anak</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-out" aria-live="polite">
+        <p class="mini-h">Cadangan untuk profil awak</p>
+        <ul class="lines">
+          <li class="line"><input type="checkbox" id="k-on-med" value="Medical Card" checked aria-label="Masukkan Medical Card"><div class="line-box">
+            <span class="line-name">Medical Card</span>
+            <span class="line-amt" id="k-med-amt">RM0<small>sebulan</small></span>
+            <span class="line-sub">Bil hospital dibayar terus. Wajib ada dulu.</span>
+          </div></li>
+          <li class="line"><input type="checkbox" id="k-on-ci" value="Sakit Kritikal" checked aria-label="Masukkan Sakit Kritikal"><div class="line-box">
+            <span class="line-name">Sakit Kritikal <span id="k-ci-sum" class="mono">RM0</span></span>
+            <span class="line-amt" id="k-ci-amt">RM0<small>sebulan</small></span>
+            <span class="line-sub" id="k-ci-why">3 tahun gaji, untuk tanggung hidup masa tak boleh kerja.</span>
+          </div></li>
+          <li class="line"><input type="checkbox" id="k-on-hibah" value="Hibah Takaful" checked aria-label="Masukkan Hibah Takaful"><div class="line-box">
+            <span class="line-name">Hibah <span id="k-hibah-sum" class="mono">RM0</span></span>
+            <span class="line-amt" id="k-hibah-amt">RM0<small>sebulan</small></span>
+            <span class="line-sub" id="k-hibah-why">Langsaikan hutang dan bantu keluarga.</span>
+          </div></li>
+        </ul>
+
+        <div class="total">
+          <div class="total-row"><span class="total-lbl">Anggaran sebulan</span><span class="total-amt" id="k-total">RM0</span></div>
+          <div class="meter" aria-hidden="true"><span id="k-meter"></span></div>
+          <p class="total-note" id="k-nota"></p>
+        </div>
+
+        <p class="wait"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span id="k-tunggu"></span></p>
+
+        <div class="calc-actions">
+          <a class="btn btn-wa" id="k-wa" href="https://wa.me/601116504469" target="_blank" rel="noopener"><svg class="ib wa-ic" style="color:currentColor" aria-hidden="true"><use href="#b-wa"/></svg><span>Hantar kiraan ni ke WhatsApp</span></a>
+          <a class="btn btn-soft" id="k-isi" href="#semak"><span>Semakan penuh</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <p class="fineprint">Anggaran kasar untuk orang sihat, berdasarkan julat caruman biasa di pasaran. Ini bukan sebut harga. Caruman sebenar bergantung pada pelan, pekerjaan, kesihatan dan underwriting AIA PUBLIC Takaful.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="semak" data-nav="semak" aria-labelledby="semak-h">
     <header class="sec-head">
       <p class="eyebrow">Semakan percuma · lebih kurang 2 minit</p>
@@ -895,7 +1017,7 @@ input[type="number"].inp::-webkit-inner-spin-button, input[type="number"].inp::-
       <details id="faq-lulus"><summary>Semakan ni jamin lulus ke?<span class="pm" aria-hidden="true"></span></summary>
         <p>Tak. Keputusan akhir dibuat oleh pengendali takaful selepas proses underwriting. Semakan ni bantu saya cadangkan pelan yang sesuai dan bagi anggaran caruman yang lebih tepat.</p></details>
       <details id="faq-harga"><summary>Berapa caruman sebulan?<span class="pm" aria-hidden="true"></span></summary>
-        <p>Bergantung pada umur, jantina, merokok atau tak, pekerjaan, tahap kesihatan dan pelan yang dipilih. Sebab tu saya tak letak harga tetap kat sini. Isi semakan, saya kira ikut profil awak.</p></details>
+        <p>Bergantung pada umur, jantina, merokok atau tak, pekerjaan, tahap kesihatan dan pelan yang dipilih. Sebab tu saya tak letak harga tetap kat sini. Cuba <a href="#kira">kalkulator</a> untuk anggaran kasar, lepas tu isi semakan dan saya kira ikut profil awak.</p></details>
       <details id="faq-majikan"><summary>Company dah bagi medical. Perlu lagi ke?<span class="pm" aria-hidden="true"></span></summary>
         <p>Perlindungan majikan memang membantu. Tapi biasanya ada had tahunan, ikut polisi syarikat, dan tamat bila awak berhenti kerja. Pelan sendiri kekal dengan awak walau tukar kerja berapa kali pun.</p></details>
       <details id="faq-penyakit"><summary>Saya ada asma atau darah tinggi. Boleh mohon?<span class="pm" aria-hidden="true"></span></summary>
@@ -1010,6 +1132,119 @@ input[type="number"].inp::-webkit-inner-spin-button, input[type="number"].inp::-
 
   const tahun = $("#tahun");
   if (tahun) tahun.textContent = String(new Date().getFullYear());
+
+  /* ---------- Kalkulator ---------- */
+  // Julat caruman bulanan (RM) untuk orang sihat, tak merokok. Anggaran kasar pasaran, bukan sebut harga.
+  // med = medical card; ci & hibah = setiap RM100k perlindungan.
+  const KADAR = {
+    umur:  [18, 25, 30, 35, 40, 45, 50, 55, 60],
+    med:   [[80,120],[95,140],[115,165],[140,195],[175,240],[220,300],[290,390],[370,500],[460,620]],
+    ci:    [[18,28],[24,36],[32,46],[45,62],[65,88],[95,125],[140,180],[200,260],[280,360]],
+    hibah: [[8,12],[9,14],[11,17],[15,22],[22,31],[33,46],[52,70],[80,105],[120,160]]
+  };
+  const ROKOK = { med: 1.15, ci: 1.5, hibah: 1.8 };
+  const TAHUN_BELANJA = { bujang: 3, kahwin: 5, anak: 10 };
+  const SEBAB_HIBAH = {
+    bujang: "Langsaikan hutang + 3 tahun bantu mak ayah.",
+    kahwin: "Langsaikan hutang + 5 tahun belanja pasangan.",
+    anak: "Langsaikan hutang + 10 tahun belanja sampai anak besar."
+  };
+
+  function kadar(jenis, a) {
+    const U = KADAR.umur, R = KADAR[jenis];
+    a = Math.min(Math.max(a, U[0]), U[U.length - 1]);
+    let i = 0;
+    while (i < U.length - 2 && a > U[i + 1]) i++;
+    const t = (a - U[i]) / (U[i + 1] - U[i]);
+    return [0, 1].map((k) => R[i][k] + (R[i + 1][k] - R[i][k]) * t);
+  }
+  const bulat10k = (n) => Math.max(50000, Math.round(n / 10000) * 10000);
+  const rm = (n) => "RM" + Math.round(n).toLocaleString("en-MY");
+  const rmJulat = (j) => Math.round(j[0]) === Math.round(j[1]) ? rm(j[0]) : rm(j[0]) + "–" + Math.round(j[1]).toLocaleString("en-MY");
+  const rmPendek = (n) => n >= 1e6 ? "RM" + (n / 1e6).toLocaleString("en-MY", { maximumFractionDigits: 2 }) + "j" : "RM" + Math.round(n / 1000) + "k";
+
+  const K = $("#kalkulator");
+  let kiraan = null;
+  if (K) {
+    const kv = (n) => { const el = K.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; };
+
+    function kira(a, gaji, hutang, rokok, tanggung, on) {
+      const m = (j, f) => rokok ? j.map((x) => x * f) : j;
+      const ciSum = bulat10k(gaji * 12 * 3);
+      const hibahSum = bulat10k(hutang + gaji * 12 * TAHUN_BELANJA[tanggung]);
+      const med = m(kadar("med", a), ROKOK.med);
+      const ci = m(kadar("ci", a), ROKOK.ci).map((x) => x * ciSum / 1e5);
+      const hibah = m(kadar("hibah", a), ROKOK.hibah).map((x) => x * hibahSum / 1e5);
+      const total = [0, 1].map((k) => (on.med ? med[k] : 0) + (on.ci ? ci[k] : 0) + (on.hibah ? hibah[k] : 0));
+      return { med, ci, hibah, ciSum, hibahSum, total };
+    }
+
+    function kemaskiniKira() {
+      const a = +$("#k-umur").value;
+      const gaji = Math.max(0, parseFloat($("#k-gaji").value) || 0);
+      const hutang = Math.max(0, parseFloat($("#k-hutang").value) || 0);
+      const rokok = kv("k-merokok") === "Ya";
+      const tanggung = kv("k-tanggung") || "bujang";
+      const on = { med: $("#k-on-med").checked, ci: $("#k-on-ci").checked, hibah: $("#k-on-hibah").checked };
+
+      const r = kira(a, gaji, hutang, rokok, tanggung, on);
+      const r5 = kira(Math.min(a + 5, 65), gaji, hutang, rokok, tanggung, on);
+
+      $("#k-umur-v").textContent = a;
+      const amt = (id, j) => { $(id).innerHTML = rmJulat(j) + "<small>sebulan</small>"; };
+      amt("#k-med-amt", r.med);
+      amt("#k-ci-amt", r.ci);
+      amt("#k-hibah-amt", r.hibah);
+      $("#k-ci-sum").textContent = rmPendek(r.ciSum);
+      $("#k-hibah-sum").textContent = rmPendek(r.hibahSum);
+      $("#k-ci-why").textContent = gaji > 0
+        ? "Lebih kurang 3 tahun gaji (" + rm(gaji * 36) + "), untuk tanggung hidup masa tak boleh kerja."
+        : "Isi gaji untuk kira jumlah yang sesuai.";
+      $("#k-hibah-why").textContent = SEBAB_HIBAH[tanggung];
+
+      const tengah = (r.total[0] + r.total[1]) / 2;
+      $("#k-total").textContent = on.med || on.ci || on.hibah ? rmJulat(r.total) : "RM0";
+
+      const had = gaji * 0.1;
+      const pct = had > 0 ? Math.min(100, (tengah / had) * 100) : 0;
+      $("#k-meter").style.width = pct + "%";
+      const nota = $("#k-nota");
+      if (!gaji) nota.textContent = "Isi gaji untuk banding dengan bajet.";
+      else if (!(on.med || on.ci || on.hibah)) nota.textContent = "Tanda sekurang-kurangnya satu pelan.";
+      else if (tengah <= had) nota.innerHTML = "Dalam bajet. Panduan biasa: <strong>10% gaji (" + rm(had) + ")</strong> untuk perlindungan.";
+      else if (on.ci || on.hibah) nota.innerHTML = "Lebih <strong>10% gaji (" + rm(had) + ")</strong>. Mula dengan medical card dulu, yang lain tambah bila gaji naik.";
+      else nota.innerHTML = "Lebih sikit dari <strong>10% gaji (" + rm(had) + ")</strong>. Ada pilihan deductible untuk turunkan caruman.";
+
+      const naik = ((r5.total[0] + r5.total[1]) / 2) - tengah;
+      $("#k-tunggu").innerHTML = naik > 1
+        ? "Kalau tunggu 5 tahun (umur " + (a + 5) + "), anggaran naik <strong>" + rm(naik) + " sebulan</strong>. Tu belum kira kalau masa tu dah ada penyakit."
+        : "Caruman dikira ikut umur masa mohon. Lagi awal, lagi murah.";
+
+      kiraan = { a, gaji, hutang, rokok, tanggung, on, r };
+      $("#k-wa").href = waLink(mesejKira());
+    }
+
+    function mesejKira() {
+      const k = kiraan, L = [
+        SITE.salam + " " + SITE.panggilan + ", saya dah cuba kalkulator kat laman web awak.",
+        "",
+        "Umur: " + k.a + " | Gaji: " + rm(k.gaji) + " | Merokok/vape: " + (k.rokok ? "Ya" : "Tidak"),
+        "Tanggungan: " + { bujang: "Diri sendiri", kahwin: "Pasangan", anak: "Ada anak" }[k.tanggung] + (k.hutang ? " | Hutang: " + rm(k.hutang) : ""),
+        "",
+        "*Yang saya minat*"
+      ];
+      if (k.on.med) L.push("- Medical Card (" + rmJulat(k.r.med) + "/bulan)");
+      if (k.on.ci) L.push("- Sakit Kritikal " + rmPendek(k.r.ciSum) + " (" + rmJulat(k.r.ci) + "/bulan)");
+      if (k.on.hibah) L.push("- Hibah " + rmPendek(k.r.hibahSum) + " (" + rmJulat(k.r.hibah) + "/bulan)");
+      if (!(k.on.med || k.on.ci || k.on.hibah)) L.push("- Belum pasti, nak cadangan");
+      L.push("", "Boleh tolong kira yang tepat untuk saya?");
+      return L.join("\n");
+    }
+
+    K.addEventListener("input", kemaskiniKira);
+    K.addEventListener("change", kemaskiniKira);
+    kemaskiniKira();
+  }
 
   /* ---------- Borang semakan ---------- */
   const form = $("#borang"), hasil = $("#hasil"), prog = $("#progress");
@@ -1220,6 +1455,29 @@ input[type="number"].inp::-webkit-inner-spin-button, input[type="number"].inp::-
     if (form.hidden) bukaBorang();
     kemaskini();
   }));
+
+  // Kalkulator -> borang: bawa pilihan pelan, status merokok dan julat gaji
+  const kIsi = $("#k-isi");
+  if (kIsi) kIsi.addEventListener("click", () => {
+    if (!kiraan) return;
+    const k = kiraan;
+    const pilih = [k.on.med && "Medical Card", k.on.ci && "Sakit Kritikal", k.on.hibah && "Hibah Takaful"].filter(Boolean);
+    $$('input[name="perlindungan"]', form).forEach((i) => {
+      i.checked = pilih.length ? pilih.includes(i.value) : i.value === "Belum pasti";
+    });
+    const rk = form.querySelector('input[name="merokok"][value="' + (k.rokok ? "Ya" : "Tidak") + '"]');
+    if (rk) rk.checked = true;
+    if (k.gaji > 0 && F.gaji) {
+      const g = k.gaji;
+      F.gaji.selectedIndex = g < 2000 ? 1 : g < 3000 ? 2 : g < 5000 ? 3 : g < 8000 ? 4 : 5;
+    }
+    if (k.tanggung !== "bujang") {
+      const st = form.querySelector('input[name="status"][value="Berkahwin"]');
+      if (st) st.checked = true;
+    }
+    if (form.hidden) bukaBorang();
+    kemaskini();
+  });
 
   kemaskini();
 })();
